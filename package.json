@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "AI-assisted emergency response and supply-chain coordination platform",
+  "engines": {
+    "node": "22.x"
+  },
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,green \"npm run dev:server\" \"npm run dev:client\"",

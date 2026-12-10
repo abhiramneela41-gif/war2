@@ -172,6 +172,7 @@ export function App() {
     try {
       setBusyAction(key);
       await fn();
+      await fetchInitialState();
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Action failed';
       showToast('error', msg);
@@ -1417,7 +1418,10 @@ export function App() {
       <EntityModal
         modal={modal}
         onClose={() => setModal({ type: 'closed' })}
-        onSuccess={(msg) => showToast('success', msg)}
+        onSuccess={(msg) => {
+          showToast('success', msg);
+          void fetchInitialState();
+        }}
       />
     </div>
   );

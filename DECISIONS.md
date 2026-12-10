@@ -31,3 +31,8 @@
 ## 8. Greedy Priority Dispatch with Hard Safety Gate
 - **Decision**: Process pending requests ordered by `critical > high > normal` then oldest first, shortlisting up to 3 nearest `(vehicle, supplier)` pairs per request, reserving stock in `proposed`/`approved`/`en_route` plans, and re-validating stock, vehicle status, and hazard intersections at approval time.
 - **Rationale**: Predictable, explainable dispatch suitable for human-in-the-loop oversight; greedy per-request assignment avoids NP-hard solver latency while guaranteeing no vehicle double-booking or stock over-allocation.
+
+## 9. Node 22.x Engine Pin & Serverless Compatibility
+- **Decision**: Pin `"engines": { "node": "22.x" }` in `package.json`, provide a `vercel.json` + `api/index.ts` serverless adapter using `/tmp/reliefswarm.db`, and refresh state after UI mutations in addition to SSE.
+- **Rationale**: `better-sqlite3@11.x` ships prebuilt native binaries for Node 22 LTS and fails native compilation on Node 26. Refreshing state after mutations ensures UI responsiveness even when SSE is disconnected or behind serverless invocations.
+
