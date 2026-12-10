@@ -27,3 +27,12 @@
 7. **API Test Hazard Placement on Supplier Coordinate (`tests/api/api.test.ts`)**
    - **Symptom**: Placing a 3 km test hazard directly on the supplier vertex (`routeCoords[2]`) caused `reroute` to return `409 Blocked` because the supplier itself was inundated.
    - **Fix**: Updated the test to place the hazard on the road segment between supplier and camp (`routeCoords[routeCoords.length - 2]`) so detour routing can safely bypass it.
+
+8. **Vercel Node 26 `better-sqlite3` Build Error & Serverless Routing (`package.json`, `vercel.json`, `api/index.ts`, `server/src/app.ts`)**
+   - **Symptom**: Vercel defaulted to Node `v26.15.0`, causing `better-sqlite3@11.10.0` native C++ compilation (`node-gyp`) to fail; additionally, Vercel lacked an `/api` serverless entrypoint, output directory mapping (`dist/client`), and SSE timeout protection.
+   - **Fix**: Pinned `"engines": { "node": "22.x" }` in `package.json`, added `vercel.json` + `api/index.ts` (normalizing rewritten `?__path=` URLs and storing SQLite in `/tmp/reliefswarm.db`), closed `/api/events` cleanly after initial state snapshot when `VERCEL=1`, and refreshed UI state after mutations in `client/src/App.tsx`.
+
+9. **Open-Meteo Hourly Timestamp Normalization (`server/src/providers/openMeteoProvider.ts`)**
+   - **Symptom**: `parseHourly` relied on string `.replace(':00:00Z', ':00Z')` to normalize Open-Meteo timestamps.
+   - **Fix**: Replaced with an explicit `normalizeUtcIso` helper handling `YYYY-MM-DDTHH:mm` and full ISO strings cleanly.
+

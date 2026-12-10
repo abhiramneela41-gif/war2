@@ -239,8 +239,15 @@ export function createApp(options: {
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders();
 
+    const initialPayload = `event: state\ndata: ${JSON.stringify(db.getFullState(planningInProgress))}\n\n`;
+    if (process.env.VERCEL === '1') {
+      res.write(`retry: 10000\n${initialPayload}`);
+      res.end();
+      return;
+    }
+
     sseClients.add(res);
-    res.write(`event: state\ndata: ${JSON.stringify(db.getFullState(planningInProgress))}\n\n`);
+    res.write(initialPayload);
 
     const keepAlive = setInterval(() => {
       try {

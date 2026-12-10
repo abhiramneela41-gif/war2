@@ -53,13 +53,18 @@ interface OpenMeteoSingleResponse {
   reason?: string;
 }
 
+function normalizeUtcIso(rawTime: string): string {
+  if (rawTime.endsWith('Z')) return rawTime;
+  return rawTime.length === 16 ? `${rawTime}:00Z` : `${rawTime}Z`;
+}
+
 function parseHourly(hourly?: OpenMeteoSingleResponse['hourly']): HourlyForecastPoint[] {
   if (!hourly || !Array.isArray(hourly.time)) return [];
   const points: HourlyForecastPoint[] = [];
   for (let i = 0; i < hourly.time.length; i++) {
     const rawTime = hourly.time[i];
     if (!rawTime) continue;
-    const timeIso = rawTime.endsWith('Z') ? rawTime : `${rawTime}:00Z`.replace(':00:00Z', ':00Z');
+    const timeIso = normalizeUtcIso(rawTime);
     points.push({
       timeIso,
       precipitationMm: Number(hourly.precipitation?.[i] ?? 0),

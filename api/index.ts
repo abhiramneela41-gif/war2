@@ -17,6 +17,15 @@ function getCtx(): AppContext {
 }
 
 export default function handler(req: IncomingMessage, res: ServerResponse) {
+  // Normalize Vercel rewrite path (/api/index?__path=...) back to /api/<path> for Express
+  if (req.url && req.url.startsWith('/api/index')) {
+    const parsed = new URL(req.url, 'http://localhost');
+    const subPath = parsed.searchParams.get('__path') ?? '';
+    parsed.searchParams.delete('__path');
+    const qs = parsed.searchParams.toString();
+    req.url = `/api/${subPath}${qs ? `?${qs}` : ''}`;
+  }
+
   const ctx = getCtx();
   return ctx.app(req as never, res as never);
 }
